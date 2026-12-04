@@ -267,16 +267,17 @@ The repo includes a GitHub Actions workflow, `.github/workflows/community_note_w
 1. **Log in to X on your computer first.** Do step A.1 (install xurl and log in with `xurl auth oauth2`). GitHub's servers have no browser, so the workflow reuses the login saved in `~/.xurl/auth.yml`.
 2. **Create a GitHub token that can update secrets.** OAuth 2.0 refresh tokens can be used only once. Whenever the workflow refreshes your X login, it has to save the new refresh token back to your repo's secrets, and the built-in GitHub Actions token is not allowed to do that.
    - Go to GitHub **Settings > Developer settings > Personal access tokens > Fine-grained tokens > Generate new token**.
+   - Give the token any name and choose an expiration date. Pick one after you expect to stop running the writer: once the token expires, the workflow can no longer save your refreshed X login and the next run fails.
    - Under **Repository access**, choose **Only select repositories** and pick your writer repo.
-   - Under **Permissions > Repository permissions**, set **Secrets** to **Read and write**. Leave everything else as it is.
-   - Generate the token and copy it.
+   - Under **Permissions > Add permissions**, set **Secrets** to **Read and write**. Leave everything else as it is.
+   - Generate the token and copy it. This will be your `XURL_SECRET_WRITER_TOKEN` in the next step.
 3. **Add your secrets.** In your repo on GitHub, open **Settings > Secrets and variables > Actions**. On the **Secrets** tab, click **New repository secret** and add these three, with the names spelled exactly as shown.
    - `XURL_AUTH_YML`: the whole contents of `~/.xurl/auth.yml` from your computer. On macOS, `pbcopy < ~/.xurl/auth.yml` copies it. Or, with the [GitHub CLI](https://cli.github.com), run `gh secret set XURL_AUTH_YML < ~/.xurl/auth.yml` from your repo folder.
    - `XURL_SECRET_WRITER_TOKEN`: the GitHub token from the previous step.
    - `XAI_API_KEY`
 4. **Keep one place running the writer.** Your computer and the workflow now share one X login. When either one refreshes it, the other one's copy stops working. If you run the writer on your computer after this, update `XURL_AUTH_YML` again with the newest `~/.xurl/auth.yml` before the next workflow run. If a workflow run fails with "xurl is not logged in", run `xurl auth oauth2` on your computer and update `XURL_AUTH_YML`.
 
-   If you set up the workflow before this change, delete the old secrets `X_API_KEY`, `X_API_KEY_SECRET`, `X_ACCESS_TOKEN` and `X_ACCESS_TOKEN_SECRET`. The workflow no longer uses them.
+   If you set up the workflow with OAuth 1.0a before this change, delete the old secrets `X_API_KEY`, `X_API_KEY_SECRET`, `X_ACCESS_TOKEN` and `X_ACCESS_TOKEN_SECRET`. The workflow no longer uses them.
 5. **Check that Actions are on.** Open the **Actions** tab. If GitHub asks you to enable workflows, click the button to enable them.
 6. **Run it once by hand.** Open **Actions > Starter AI Note Writer > Run workflow**. You can set the number of posts, the concurrency, and whether to do a dry run. Check **dry run** the first time.
 7. **Read the output.** Click the run, then the **write\_notes** job, then the **Run the writer** step. The output is the same as in step A.3.
