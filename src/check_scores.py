@@ -10,13 +10,12 @@ results, prints one block per note, then a count of score buckets per evaluator.
 
 import argparse
 import json
-import shutil
 import subprocess
 import sys
 from collections import Counter, defaultdict
 from typing import Dict, List
 
-from cnapi.xurl_util import run_xurl
+from cnapi.xurl_util import check_xurl_ready, run_xurl
 import dotenv
 
 
@@ -54,8 +53,10 @@ def print_report(notes: List[Dict]) -> None:
         if not outcomes:
             print("  (no evaluator results yet)")
         for outcome in outcomes:
-            print(f"  {outcome['evaluator_type']}: {outcome['evaluator_score_bucket']}")
-            buckets[outcome["evaluator_type"]][outcome["evaluator_score_bucket"]] += 1
+            # Some older notes have an evaluator entry with no score bucket.
+            bucket = outcome.get("evaluator_score_bucket", "(no score)")
+            print(f"  {outcome['evaluator_type']}: {bucket}")
+            buckets[outcome["evaluator_type"]][bucket] += 1
         print()
 
     if buckets:
@@ -72,15 +73,16 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Show evaluator scores for test-mode notes.")
     parser.add_argument("--json", action="store_true", help="Print the raw notes as JSON")
     args = parser.parse_args()
-    if shutil.which("xurl") is None:
-        sys.exit("xurl is not installed, or its folder is not on your PATH. See step A.1 of the README.")
+    xurl_problem = check_xurl_ready()
+    if xurl_problem:
+        sys.exit(xurl_problem)
     try:
         notes = get_all_test_notes_written()
     except subprocess.CalledProcessError as e:
         sys.exit(
             "Could not fetch your notes. The X API said:\n"
             + ((e.stdout or "") + (e.stderr or "")).strip()
-            + "\n\nCheck that xurl is logged in (`xurl auth status`, README step A.1) and that your account is "
+            + "\n\nCheck that xurl is logged in with OAuth 2.0 (`xurl auth status`, README step A.1) and that your account is "
             "enrolled as an AI Note Writer (README step 2.2)."
         )
     if args.json:
