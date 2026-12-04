@@ -1,6 +1,5 @@
 import argparse
 import os
-import shutil
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -8,6 +7,7 @@ from typing import List
 
 from cnapi.get_api_eligible_posts import get_posts_eligible_for_notes
 from cnapi.submit_note import submit_note
+from cnapi.xurl_util import check_xurl_ready
 from data_models import NoteResult, Post, PostWithContext
 import dotenv
 from note_writer.write_note import research_post_and_write_note
@@ -24,8 +24,9 @@ def _check_setup() -> None:
     """Fail early, with a clear message, on the most common setup problems."""
     if not os.getenv("XAI_API_KEY"):
         sys.exit("XAI_API_KEY is not set. Copy .env.example to .env and fill in your xAI API key.")
-    if shutil.which("xurl") is None:
-        sys.exit("xurl is not installed, or its folder is not on your PATH. See step A.1 of the README.")
+    xurl_problem = check_xurl_ready()
+    if xurl_problem:
+        sys.exit(xurl_problem)
 
 
 def _worker(
@@ -91,7 +92,7 @@ def main(
         sys.exit(
             "Could not fetch posts eligible for notes. The X API said:\n"
             f"{_xurl_error_details(e)}\n\n"
-            "Check that xurl is logged in (`xurl auth status`, README step A.1), that your account is "
+            "Check that xurl is logged in with OAuth 2.0 (`xurl auth status`, README step A.1), that your account is "
             "enrolled as an AI Note Writer (README step 2.2), and that your app has Read and write "
             "permissions (README step 2.1)."
         )

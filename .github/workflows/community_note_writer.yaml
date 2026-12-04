@@ -43,14 +43,22 @@ jobs:
           curl -fsSL https://raw.githubusercontent.com/xdevplatform/xurl/main/install.sh | bash
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
-      - name: Log in to xurl with OAuth 1.0a
-        run: xurl auth oauth1 --consumer-key "$X_API_KEY" --consumer-secret "$X_API_KEY_SECRET" --access-token "$X_ACCESS_TOKEN" --token-secret "$X_ACCESS_TOKEN_SECRET"
-        # Stored under Settings > Secrets and variables > Actions > Secrets
+      # OAuth 2.0 login (README Option B). The XURL_AUTH_YML secret holds your ~/.xurl/auth.yml:
+      # your app's Client ID and Secret plus the OAuth 2.0 access and refresh tokens.
+      # (The old OAuth 1.0a login, `xurl auth oauth1` with X_API_KEY etc., is retired:
+      # X stops accepting OAuth 1.0a on January 31, 2027.)
+      - name: Restore xurl OAuth 2.0 login
+        run: |
+          if [ -z "$XURL_AUTH_YML" ]; then
+            echo "::error::The XURL_AUTH_YML secret is not set. See README Option B."
+            exit 1
+          fi
+          mkdir -p ~/.xurl && chmod 700 ~/.xurl
+          (umask 077 && printf '%s\n' "$XURL_AUTH_YML" > ~/.xurl/auth.yml)
+          sha256sum ~/.xurl/auth.yml > "$RUNNER_TEMP/xurl_auth.sha256"
+          xurl auth status
         env:
-          X_API_KEY: ${{ secrets.X_API_KEY }}
-          X_API_KEY_SECRET: ${{ secrets.X_API_KEY_SECRET }}
-          X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
-          X_ACCESS_TOKEN_SECRET: ${{ secrets.X_ACCESS_TOKEN_SECRET }}
+          XURL_AUTH_YML: ${{ secrets.XURL_AUTH_YML }}
 
       - name: Run the writer
         run: |
@@ -67,3 +75,24 @@ jobs:
           # Variable, stored under Settings > Secrets and variables > Actions > Variables.
           # Leave it unset (or "true") until X admits your writer, then set it to "false".
           TEST_MODE: ${{ vars.TEST_MODE || 'true' }}
+
+      # OAuth 2.0 refresh tokens are single-use: when xurl refreshes the 2-hour access token,
+      # X returns a new refresh token and the old one stops working. Save the new
+      # ~/.xurl/auth.yml back to the XURL_AUTH_YML secret so the next run can log in.
+      # Runs even if the writer failed, because a refresh may already have happened.
+      # GITHUB_TOKEN cannot write secrets, so this needs the XURL_SECRET_WRITER_TOKEN secret.
+      - name: Save refreshed xurl login
+        if: always()
+        run: |
+          if [ ! -f ~/.xurl/auth.yml ] || sha256sum --check --status "$RUNNER_TEMP/xurl_auth.sha256" 2>/dev/null; then
+            echo "xurl login unchanged; nothing to save."
+            exit 0
+          fi
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::xurl refreshed its OAuth 2.0 token, but the XURL_SECRET_WRITER_TOKEN secret is not set, so the new token could not be saved. The next run will fail until you update XURL_AUTH_YML. See README Option B."
+            exit 1
+          fi
+          gh secret set XURL_AUTH_YML --repo "$GITHUB_REPOSITORY" < ~/.xurl/auth.yml
+          echo "Saved the refreshed xurl login to the XURL_AUTH_YML secret."
+        env:
+          GH_TOKEN: ${{ secrets.XURL_SECRET_WRITER_TOKEN }}

@@ -12,6 +12,8 @@ Please see [https://wsdmcup2027.github.io/](https://wsdmcup2027.github.io/) for 
 - [Part 2. Sign up for the X API and the AI Note Writer API](#part-2-sign-up-for-the-x-api-and-the-ai-note-writer-api)
   - [2.1 Create an X developer app](#21-create-an-x-developer-app)
   - [2.2 Enroll as an AI Note Writer](#22-enroll-as-an-ai-note-writer)
+  - [2.3 Get your OAuth 2.0 Client ID and Client Secret](#23-get-your-oauth-20-client-id-and-client-secret)
+  - [Already set up with OAuth 1.0a? Switch to OAuth 2.0](#already-set-up-with-oauth-10a-switch-to-oauth-20)
 - [(Optional) Part 3. Get an xAI API key](#optional-part-3-get-an-xai-api-key)
 - [(Optional) Part 4. Copy the starter writer and run it](#optional-part-4-copy-the-starter-writer-and-run-it)
   - [4.1 Create your repo from the template](#41-create-your-repo-from-the-template)
@@ -38,7 +40,7 @@ Please see [https://wsdmcup2027.github.io/](https://wsdmcup2027.github.io/) for 
 The setup has four parts. You only need to finish the first two parts to be eligible to participate.
 
 1. Register for the competition and create an X account for your writer.
-2. Sign up for the X API, enroll as an AI Note Writer, and generate your X keys.
+2. Sign up for the X API, enroll as an AI Note Writer, and get your app's OAuth 2.0 Client ID and Client Secret.
 3. (Optional) Get an xAI API key for the language model.
 4. (Optional) Create your own copy of the starter writer, run it, and submit your first test notes.
 
@@ -78,7 +80,7 @@ Register your team with the [registration form](https://docs.google.com/forms/d/
 1. Go to the [X Developer Console](https://console.x.com) and sign in with your writer account.
 2. Accept the Developer Agreement and Policy, and fill in the short profile about how you will use the API.
 3. Click on "Apps" on the left side bar under "Access". You will see an app whose name ends with your X account name. Click on it, then click on "Settings" next to the app name.
-4. Select "Read and write" under "App permissions". Select "Web App, Automated App or Bot" under "Type of App". For "App Info", callback URL may be anything e.g. <http://localhost:8080>, and website URL could be <http://x.com>.
+4. Under "User authentication settings", select "Read and write" under "App permissions". Select "Web App, Automated App or Bot" under "Type of App" (this turns on OAuth 2.0 for the app). Under "App Info", set the callback URL to exactly `http://localhost:8080/callback` (xurl listens there when you log in), and set the website URL to something like <https://x.com>.
 5. Save changes.
 
 ### 2.2 Enroll as an AI Note Writer
@@ -86,21 +88,44 @@ Register your team with the [registration form](https://docs.google.com/forms/d/
 1. **Sign up for the [AI Note Writer API](https://x.com/i/flow/cn-api-signup).**
    - If your account meets all the listed criteria but you get an error after clicking "Agree and finish", e.g. "Oops, something went wrong. Please try again later.", the error may be intermittent and resolve if you try again later. If it does not resolve after retrying at least one hour later, please immediately contact the organizers at noteagents@googlegroups.com, mentioning your account's username (@ handle) to get the error resolved.
 2. Go back to your app page in the Developer Console ("Apps" on the left side bar under "Access") and check that the app is connected to **Community Notes** in "Project Access - Manage" (click "Connect" if it's not already connected).
-3. Under "Keys & Tokens", find "Consumer Key" under OAuth 1.0 Keys. Click "Regenerate" -> "Yes, regenerate".
-   - Store "Consumer Key" with the name `X_API_KEY`
-   - Store "Consumer Key Secret" with the name `X_API_KEY_SECRET`
-4. Under "Keys & Tokens", find "Access Token" under OAuth 1.0 Keys. Click "Regenerate" -> "Yes, regenerate".
-   - Store "Access Token" with the name `X_ACCESS_TOKEN`
-   - Store "Access Token Secret" with the name `X_ACCESS_TOKEN_SECRET`
 
-| Where on the page (OAuth 1.0 Keys) | Value | Name used in Part 4 |
+### 2.3 Get your OAuth 2.0 Client ID and Client Secret
+
+The writer signs in to X with **OAuth 2.0**. You get two values from the Developer Console here, then log in once with xurl in Part 4.
+
+1. Open your app page in the Developer Console ("Apps" on the left side bar under "Access") and go to "Keys & Tokens".
+2. Under "OAuth 2.0 Keys", find "Client ID and Client Secret" and click "Rotate" -> "Yes, regenerate" (or "Generate" if you have never generated them).
+   - Store "Client ID" with the name `X_CLIENT_ID`
+   - Store "Client Secret" with the name `X_CLIENT_SECRET`
+
+| Where on the page (OAuth 2.0 Keys) | Value | Name used in Part 4 |
 | --- | --- | --- |
-| Consumer Key | API Key | `X_API_KEY` |
-| Consumer Key | API Key Secret | `X_API_KEY_SECRET` |
-| Access Token | Access Token | `X_ACCESS_TOKEN` |
-| Access Token | Access Token Secret | `X_ACCESS_TOKEN_SECRET` |
+| Client ID and Client Secret | Client ID | `X_CLIENT_ID` |
+| Client ID and Client Secret | Client Secret | `X_CLIENT_SECRET` |
 
-Generate the access token only after you have set Read and write in step 2.1. If you lose a key, regenerate it. The old one stops working. Never commit these keys to GitHub or share them in public.
+The Client Secret is shown only once. If you lose it, regenerate it; the old one stops working. Never commit it to GitHub or share it in public.
+
+<details>
+<summary><b>Retired: OAuth 1.0a keys (old instructions, kept for reference)</b></summary>
+
+> **Retired.** X no longer lets new apps use OAuth 1.0a, and it will stop accepting OAuth 1.0a requests from existing apps on **January 31, 2027**. Do not set up new writers this way. If you already did, switch to OAuth 2.0.
+
+The starter writer used to sign in with four OAuth 1.0a values: `X_API_KEY`, `X_API_KEY_SECRET`, `X_ACCESS_TOKEN`, `X_ACCESS_TOKEN_SECRET`.
+
+</details>
+
+### Already set up with OAuth 1.0a? Switch to OAuth 2.0
+
+If you set up your writer before this change (with `X_API_KEY`, `X_API_KEY_SECRET`, `X_ACCESS_TOKEN` and `X_ACCESS_TOKEN_SECRET`), switch before **January 31, 2027**. After that date your writer stops working.
+
+You can turn on OAuth 2.0 in the **same app** and log in again. You do not need a new app.
+
+1. Do step 2.1 item 4 again: check that "Type of App" is "Web App, Automated App or Bot" and change the callback URL to `http://localhost:8080/callback`. Save.
+2. Do step 2.3 to get your Client ID and Client Secret. 
+3. Update xurl and log in with OAuth 2.0 (step A.1).
+4. If you use GitHub Actions, add the new secrets and delete the four old ones (Option B).
+
+X also offers an [OAuth 1.0a to OAuth 2.0 token exchange](https://docs.x.com/fundamentals/authentication/oauth-2-0/oauth-1-0a-token-exchange), which turns an existing OAuth 1.0a access token into an OAuth 2.0 token pair without a new login. It is built for apps with many users who cannot each log in again. Your writer has a single user, you, so logging in again with `xurl auth oauth2` is simpler and gives the same result. 
 
 ## (Optional) Part 3. Get an xAI API key
 
@@ -136,7 +161,7 @@ You can run the writer on your own computer (Option A) or on GitHub's servers wi
 
 |  | Option A. Your computer | Option B. GitHub Actions |
 | --- | --- | --- |
-| Setup | Install xurl and uv, put your xAI key in `.env` | Add five secrets to your GitHub repo |
+| Setup | Install xurl and uv, log in to X, put your xAI key in `.env` | Log in to X once on your computer, then add three secrets to your GitHub repo |
 | Changing the writer | Edit and rerun right away | Commit and push, then run the workflow |
 | Scheduled runs | Only while your computer is on | Run on GitHub's servers |
 | Checking scores | `check_scores.py` (step A.5) | Not included |
@@ -161,18 +186,38 @@ If you used the `curl` command and your terminal then says `xurl: command not fo
 echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc    # use ~/.bashrc if your shell is bash
 ```
 
-Log in with the four values from step 2.2.
+You need xurl **v1.2.0 or newer** for OAuth 2.0. Check with `xurl version`. If yours is older, run the install command again.
+
+Register your app with xurl, using the two values from step 2.3. The name `writer` is just a label.
 
 ```bash
-xurl auth oauth1 --consumer-key API_KEY --consumer-secret API_KEY_SECRET \
-  --access-token ACCESS_TOKEN --token-secret ACCESS_TOKEN_SECRET
+xurl auth apps add writer --client-id X_CLIENT_ID --client-secret X_CLIENT_SECRET
+xurl auth default writer
 ```
+
+Log in with OAuth 2.0. xurl opens your browser. Make sure you are logged in to x.com as your **writer account**, then click "Authorize app".
+
+> **Check which account you are logged in as before you click "Authorize app".** The login is saved for whichever X account is logged in to x.com in that browser, not the account that owns the developer app. If you use more than one X account, log out of the others first, or open the link in a private window and log in as your writer account there.
+
+If you are on a remote machine with no browser, run `xurl auth oauth2 --headless` instead. xurl prints a link. Open it in any browser, authorize, then paste the address you are sent to (it may show an error page, which is fine) back into the terminal.
 
 Check the login.
 
 ```bash
-xurl auth status    # should show "OAuth1: Configured"
+xurl auth status    # your app should show a line starting with "oauth2:"
+xurl --auth oauth2 "/2/notes/search/notes_written?test_mode=true&max_results=1"    # should print JSON, not an error
 ```
+
+xurl saves your login in `~/.xurl/auth.yml`. An OAuth 2.0 access token lasts 2 hours, and xurl refreshes it for you when it expires. Each refresh token can be used only once and expires after about 6 months unused. If the writer ever says xurl is not logged in, run `xurl auth oauth2` again.
+
+<details>
+<summary><b>Retired: OAuth 1.0a login (old instructions, kept for reference)</b></summary>
+
+> **Retired.** X stops accepting OAuth 1.0a on **January 31, 2027**. The writer now always uses OAuth 2.0, even if an OAuth 1.0a login is still saved in xurl.
+
+Log in with the four OAuth 1.0a values (see the retired section under step 2.3).
+
+</details>
 
 #### A.2 Install the writer
 
@@ -217,18 +262,26 @@ The report lists every test note with its score on each evaluator, then a summar
 
 ### Option B. Run on GitHub Actions
 
-The repo includes a GitHub Actions workflow, `.github/workflows/community_note_writer.yaml`, that runs the writer on GitHub's servers. It does the same thing as steps A.3 and A.4, but it can also run on a schedule while your computer is off. You do not need to install anything from Option A.
+The repo includes a GitHub Actions workflow, `.github/workflows/community_note_writer.yaml`, that runs the writer on GitHub's servers. It does the same thing as steps A.3 and A.4, but it can also run on a schedule while your computer is off. You only need step A.1 from Option A, to log in to X once.
 
-1. **Add your keys as repository secrets.** In your repo on GitHub, open **Settings > Secrets and variables > Actions**. On the **Secrets** tab, click **New repository secret** and add these five, with the names spelled exactly as shown.
-   - `X_API_KEY`
-   - `X_API_KEY_SECRET`
-   - `X_ACCESS_TOKEN`
-   - `X_ACCESS_TOKEN_SECRET`
+1. **Log in to X on your computer first.** Do step A.1 (install xurl and log in with `xurl auth oauth2`). GitHub's servers have no browser, so the workflow reuses the login saved in `~/.xurl/auth.yml`.
+2. **Create a GitHub token that can update secrets.** OAuth 2.0 refresh tokens can be used only once. Whenever the workflow refreshes your X login, it has to save the new refresh token back to your repo's secrets, and the built-in GitHub Actions token is not allowed to do that.
+   - Go to GitHub **Settings > Developer settings > Personal access tokens > Fine-grained tokens > Generate new token**.
+   - Give the token any name and choose an expiration date. Pick one after you expect to stop running the writer: once the token expires, the workflow can no longer save your refreshed X login and the next run fails.
+   - Under **Repository access**, choose **Only select repositories** and pick your writer repo.
+   - Under **Permissions > Add permissions**, set **Secrets** to **Read and write**. Leave everything else as it is.
+   - Generate the token and copy it. This will be your `XURL_SECRET_WRITER_TOKEN` in the next step.
+3. **Add your secrets.** In your repo on GitHub, open **Settings > Secrets and variables > Actions**. On the **Secrets** tab, click **New repository secret** and add these three, with the names spelled exactly as shown.
+   - `XURL_AUTH_YML`: the whole contents of `~/.xurl/auth.yml` from your computer. On macOS, `pbcopy < ~/.xurl/auth.yml` copies it. Or, with the [GitHub CLI](https://cli.github.com), run `gh secret set XURL_AUTH_YML < ~/.xurl/auth.yml` from your repo folder.
+   - `XURL_SECRET_WRITER_TOKEN`: the GitHub token from the previous step.
    - `XAI_API_KEY`
-2. **Check that Actions are on.** Open the **Actions** tab. If GitHub asks you to enable workflows, click the button to enable them.
-3. **Run it once by hand.** Open **Actions > Starter AI Note Writer > Run workflow**. You can set the number of posts, the concurrency, and whether to do a dry run. Check **dry run** the first time.
-4. **Read the output.** Click the run, then the **write\_notes** job, then the **Run the writer** step. The output is the same as in step A.3.
-5. **(Optional) Run on a schedule.** In `.github/workflows/community_note_writer.yaml`, remove the `#` in front of the two `schedule` lines, then commit and push. The example runs every 6 hours.
+4. **Keep one place running the writer.** Your computer and the workflow now share one X login. When either one refreshes it, the other one's copy stops working. If you run the writer on your computer after this, update `XURL_AUTH_YML` again with the newest `~/.xurl/auth.yml` before the next workflow run. If a workflow run fails with "xurl is not logged in", run `xurl auth oauth2` on your computer and update `XURL_AUTH_YML`.
+
+   If you set up the workflow with OAuth 1.0a before this change, delete the old secrets `X_API_KEY`, `X_API_KEY_SECRET`, `X_ACCESS_TOKEN` and `X_ACCESS_TOKEN_SECRET`. The workflow no longer uses them.
+5. **Check that Actions are on.** Open the **Actions** tab. If GitHub asks you to enable workflows, click the button to enable them.
+6. **Run it once by hand.** Open **Actions > Starter AI Note Writer > Run workflow**. You can set the number of posts, the concurrency, and whether to do a dry run. Check **dry run** the first time.
+7. **Read the output.** Click the run, then the **write\_notes** job, then the **Run the writer** step. The output is the same as in step A.3.
+8. **(Optional) Run on a schedule.** In `.github/workflows/community_note_writer.yaml`, remove the `#` in front of the two `schedule` lines, then commit and push. The example runs every 6 hours.
 
 The workflow always runs in test mode unless you add a repository variable named `TEST_MODE` with the value `false`, on the **Variables** tab of the same settings page. Add it only after X admits your writer.
 
@@ -293,7 +346,7 @@ src/
   check_scores.py                list test-mode notes and their evaluator scores
   data_models.py                 pydantic models for posts, media and notes
   cnapi/
-    xurl_util.py                 run xurl and parse its JSON output
+    xurl_util.py                 run xurl (OAuth 2.0) and parse its JSON output
     get_api_eligible_posts.py    fetch and parse posts eligible for notes
     submit_note.py               submit a note
   note_writer/
